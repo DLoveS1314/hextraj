@@ -1,0 +1,36 @@
+[
+  {
+    "res": 5,
+    "model_path": "artifacts\\models\\res_5.pt",
+    "vocab_path": "artifacts\\models\\res_5_vocab.json",
+    "history_path": "artifacts\\models\\res_5_history.json",
+    "final": {
+      "epoch": 2.0,
+      "train_loss": 6.2026090310861814,
+      "train_perplexity": 494.03631720063305,
+      "train_top1": 0.01834862385321101,
+      "train_top5": 0.05198776758409786,
+      "val_loss": 6.354108905792236,
+      "val_perplexity": 574.8498669754064,
+      "val_top1": 0.0,
+      "val_top5": 0.04230769230769231
+    }
+  },
+  {
+    "res": 6,
+    "model_path": "artifacts\\models\\res_6.pt",
+    "vocab_path": "artifacts\\models\\res_6_vocab.json",
+    "history_path": "artifacts\\models\\res_6_history.json",
+    "final": {
+      "epoch": 2.0,
+      "train_loss": 7.111061128851485,
+      "train_perplexity": 1225.4472138068738,
+      "train_top1": 0.002054794520547945,
+      "train_top5": 0.00821917808219178,
+      "val_loss": 7.31545222751678,
+      "val_perplexity": 1503.351499254298,
+      "val_top1": 0.0,
+      "val_top5": 0.007936507936507936
+    }
+  }
+]

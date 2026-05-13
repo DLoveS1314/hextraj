@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: hextraj
+Version: 0.1.0
+Summary: Reproduction of hierarchical hex-grid trajectory prediction with H3 and PyTorch
+Requires-Python: >=3.10
+Requires-Dist: h3>=4.1.0
+Requires-Dist: matplotlib>=3.8.0
+Requires-Dist: numpy>=1.26.0
+Requires-Dist: pandas>=2.1.0
+Requires-Dist: pyproj>=3.6.0
+Requires-Dist: scikit-learn>=1.3.0
+Requires-Dist: shapely>=2.0.0
+Requires-Dist: torch>=2.1.0

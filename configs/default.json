@@ -1,0 +1,15 @@
+{
+  "top_res": 5,
+  "finest_res": "auto",
+  "seq_len": 35,
+  "batch_size": 20,
+  "embedding_dim": 50,
+  "hidden_dim": 50,
+  "num_layers": 2,
+  "dropout": 0.2,
+  "learning_rate": 0.001,
+  "epochs": 5,
+  "top_k": 5,
+  "max_gap_seconds": 600,
+  "z_threshold": 3.0
+}
