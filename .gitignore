@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# PyCharm
+.iml
+
+# Environment
+.env
+.env.local
+
+# Model checkpoints
+*.pt
+*.pth
+*.bin
+*.ckpt
+
+# Large data files
+data/*.csv
+data/*.parquet
+data/*.json
+!data/synthetic/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

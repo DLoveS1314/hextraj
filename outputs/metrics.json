@@ -1,0 +1,11 @@
+{
+  "vocab_size": 270,
+  "total_params": 9345552,
+  "final_loss": 4.194465160369873,
+  "generated_tokens": 30,
+  "frechet_distance_m": 14843.501621114425,
+  "endpoint_error_m": 14843.501621114425,
+  "mean_distance_m": 7778.266420030114,
+  "median_distance_m": 7552.40861531479,
+  "trajectory_length": 30
+}
