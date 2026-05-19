@@ -1,14 +1,9 @@
-"""
-数据生成与处理模块
+"""Synthetic AIS trajectory generation."""
 
-包含：
-1. 模拟 AIS 轨迹数据生成器
-2. 数据加载器
-"""
+import random
+from typing import List, Tuple
 
 import numpy as np
-from typing import List, Tuple, Dict
-import random
 
 
 class SyntheticTrajectoryGenerator:
@@ -104,44 +99,3 @@ class SyntheticTrajectoryGenerator:
             traj = self.generate_trajectory(n_points=points_per_trajectory)
             dataset.append(traj)
         return dataset
-
-
-def create_training_samples(trajectories: List[List[Tuple]], 
-                           tokenizer,
-                           context_length: int = 60,
-                           prediction_length: int = 90) -> List[Dict]:
-    """
-    从轨迹创建训练样本
-    
-    参数:
-        trajectories: 轨迹列表
-        tokenizer: H3Tokenizer 实例
-        context_length: context 时长 (分钟)
-        prediction_length: 预测时长 (分钟)
-        
-    返回:
-        训练样本列表
-    """
-    samples = []
-    
-    for trajectory in trajectories:
-        # 转换为 token 序列
-        token_ids = []
-        for point in trajectory:
-            lat, lon = point[0], point[1]
-            token_ids.extend(tokenizer.encode_cell_tokens(lat, lon))
-        
-        # 切分样本 - 使用更小的步长，确保有足够样本
-        min_length = context_length + prediction_length
-        if len(token_ids) >= min_length:
-            for i in range(0, len(token_ids) - min_length + 1, 5):
-                input_ids = token_ids[i:i + context_length]
-                labels = token_ids[i + context_length:i + context_length + prediction_length]
-                
-                if len(input_ids) == context_length and len(labels) == prediction_length:
-                    samples.append({
-                        'input_ids': input_ids,
-                        'labels': labels
-                    })
-    
-    return samples

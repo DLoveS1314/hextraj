@@ -1,4 +1,5 @@
-"""测试 H3 Tokenizer"""
+"""H3 Tokenizer Smoke Tests"""
+
 import sys
 sys.path.insert(0, r"E:\FILE\论文\code\mixtraj-h3-maritime-forecasting\src")
 
@@ -11,14 +12,14 @@ try:
     
     print("\n[1] 初始化 H3Tokenizer...")
     tokenizer = H3Tokenizer(resolution=10)
-    print(f"    ✅ H3Tokenizer 初始化成功")
+    print("    H3Tokenizer 初始化成功")
     print(f"    词表大小：{tokenizer.get_vocab_size()}")
     
     print("\n[2] 测试经纬度转换...")
     test_cases = [
-        (51.0, -2.0),   # 英吉利海峡
-        (50.5, 0.0),    # 英吉利海峡中部
-        (48.5, -5.0),   # 法国西海岸
+        (51.0, -2.0),
+        (50.5, 0.0),
+        (48.5, -5.0),
     ]
     
     for lat, lon in test_cases:
@@ -45,10 +46,10 @@ try:
     print(f"    恢复的 Tokens：{recovered_tokens}")
     
     print("\n" + "=" * 60)
-    print("✅ H3 Tokenizer 测试通过！")
+    print("H3 Tokenizer 测试通过！")
     print("=" * 60)
     
 except Exception as e:
-    print(f"\n❌ 测试失败：{e}")
+    print(f"\n测试失败：{e}")
     import traceback
     traceback.print_exc()

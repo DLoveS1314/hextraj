@@ -19,7 +19,7 @@
 import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
-
+os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 import json
 from typing import Dict, List
 from mixtraj.cleaner import clean_single_trajectory

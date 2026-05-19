@@ -61,3 +61,11 @@ data/*.json
 # OS
 .DS_Store
 Thumbs.db
+outputs/
+data/
+$file = Get-Item "E:\WORK\基金\新模板基金\4260011917_基于全球离散网格的球面Transformer自监督学习研究.pdf"
+$date = Get-Date "2024-05-01 10:30:00"
+
+$file.CreationTime = $date
+$file.LastWriteTime = $date
+$file.LastAccessTime = $date

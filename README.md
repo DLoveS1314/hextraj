@@ -1,67 +1,66 @@
-# MixTRAJ: Maritime Trajectory Forecasting via H3 Index and CLM
+# MixTRAJ: H3 海事轨迹预测
 
-非官方复现论文：Enhancing Maritime Trajectory Forecasting via H3 Index and Causal Language Modelling (CLM)
+基于 H3 网格编码和 Mixture of Experts 的海事轨迹预测模型实现。
 
-## 安装
-
-```bash
-pip install -r requirements.txt
-```
-
-## 快速开始
-
-运行演示：
-
-```bash
-python scripts/run_demo.py
-```
-
-## 运行状态
-
-- 非官方最小复现已跑通，使用合成 AIS/GNSS 轨迹验证 H3 tokenization、CLM 训练、生成和轨迹评估闭环。
-- 已生成 `outputs/metrics.json` 和 `outputs/demo_predictions.json`。
-- 详见 [INSTALL.md](INSTALL.md) 安装指南。
+---
 
 ## 项目结构
 
 ```
-mixtraj-h3-maritime-forecasting/
-├── src/mixtraj/
-│   ├── __init__.py
-│   ├── h3_tokenizer.py      # H3 index 转换与 pseudo-octal 编码
-│   ├── model.py             # 简化版 Mixtral MoE CLM
-│   └── data.py              # 数据加载与处理
-├── scripts/
-│   ├── run_demo.py          # 演示入口
-│   └── generate_synthetic_data.py  # 模拟数据生成
-├── data/synthetic/          # 模拟数据
-├── outputs/                 # 输出结果
-└── requirements.txt
+mixproj/
+├── src/mixtraj/           # 核心库
+│   ├── h3_tokenizer.py    # H3 编码/解码
+│   ├── model.py          # MixTRAJ 模型
+│   ├── cleaner.py        # 数据清洗
+│   ├── generation.py      # 约束生成
+│   ├── evaluate.py       # 评估指标
+│   └── ...
+├── scripts/              # 入口脚本
+│   ├── run_training.py    # 训练 (推荐)
+│   ├── run_demo.py       # 快速演示
+│   ├── run_visualization.py
+│   └── main_pipeline.py  # 完整流程
+├── tests/                # 测试
+├── configs/              # 配置文件
+└── docs/                # 文档
 ```
 
-## 核心方法
-
-1. **H3 Index 空间离散化**: 将 lat/lon 坐标转换为 H3 resolution 10 六边形 cell
-2. **Pseudo-octal 表示**: 将 H3 cell 编码为 base-cell token 与 resolution-level digit tokens，词表大小保持为 270
-3. **Causal Language Modelling**: 使用简化版 Mixtral MoE 架构自回归预测未来轨迹
-
-## 当前 Demo 输出
-
-最后一次验证命令：
+## 快速开始
 
 ```bash
-python scripts/run_demo.py
+# 安装依赖
+pip install -e .
+
+# 1. 先生成或手动准备 train/val/test split 文件
+python scripts/generate_synthetic_splits.py --config configs/demo_config.yaml
+
+# 2. 训练只读取 split 文件，不再在训练流程中生成数据
+python scripts/run_training.py --config configs/demo_config.yaml
+
+# 3. 快速演示同样读取 split 文件
+python scripts/run_demo.py --config configs/demo_config.yaml
 ```
 
-关键输出保存在：
+## 核心步骤
 
-- `outputs/metrics.json`: loss、生成 token 数、Fréchet distance、endpoint error、平均/中位距离误差。
-- `outputs/demo_predictions.json`: 预测 token、真值 token、预测轨迹和真值轨迹样例。
-- `outputs/mixtraj_demo.pt`: demo 训练后的轻量模型权重。
+| Step | 功能 | 文件 |
+|------|------|------|
+| 1 | 前置数据生成/手动切分 | `scripts/generate_synthetic_splits.py` 或自备 `train.json` / `val.json` / `test.json` |
+| 2 | 模型训练 | `scripts/run_training.py` |
+| 3 | 测试集推理与评估 | `scripts/run_training.py` 训练结束后自动读取 test split |
+| 4 | Web 测试集实时推理 | `webapp/backend/model_manager.py` 读取实验输出中的 `test_trajectories.json` |
+| 5 | 可视化 | `scripts/run_visualization.py` |
 
-## 与论文原实现的差异
+## 深入文档
 
-- 使用 PyTorch 实现简化版模型（论文使用未公开的法国海军数据）
-- 使用模拟数据进行演示（论文数据不可公开）
-- 模型规模缩小以适应本地运行
-- 当前 demo 的预测轨迹还原用于 smoke metric，不等同于论文完整 H3 cell 反编码实现
+- [论文代码对照](docs/PAPER_CODE_MAPPING.md)
+- [一致性报告](docs/CONSISTENCY_REPORT.md)
+- [安装指南](docs/INSTALL.md)
+- [变更日志](docs/CHANGELOG.md)
+
+## 依赖
+
+- Python 3.10+
+- PyTorch 2.0+
+- h3-py
+- transformers

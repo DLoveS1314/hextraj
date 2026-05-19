@@ -13,47 +13,14 @@
 import numpy as np
 from typing import List, Dict, Tuple, Any
 
+from mixtraj.evaluate import haversine_distance
 
-# 检查是否安装了scikit-learn
 try:
     from sklearn.cluster import DBSCAN
     SKLEARN_AVAILABLE = True
 except ImportError:
     SKLEARN_AVAILABLE = False
     print("Warning: scikit-learn not found. DBSCAN functions will be disabled.")
-
-
-def haversine_distance(coord1: Tuple[float, float], 
-                      coord2: Tuple[float, float]) -> float:
-    """
-    计算两个经纬度点之间的Haversine距离
-    
-    参数:
-        coord1: (lat1, lon1)
-        coord2: (lat2, lon2)
-        
-    返回:
-        距离(米)
-    """
-    lat1, lon1 = coord1
-    lat2, lon2 = coord2
-    
-    # 地球半径 (米)
-    R = 6371000.0
-    
-    # 转换为弧度
-    phi1 = np.radians(lat1)
-    phi2 = np.radians(lat2)
-    delta_phi = np.radians(lat2 - lat1)
-    delta_lambda = np.radians(lon2 - lon1)
-    
-    # Haversine公式
-    a = np.sin(delta_phi / 2)**2 + \
-        np.cos(phi1) * np.cos(phi2) * np.sin(delta_lambda / 2)**2
-    c = 2 * np.arctan2(np.sqrt(a), np.sqrt(1 - a))
-    
-    distance = R * c
-    return distance
 
 
 def calculate_speed(prev_point: Dict, 
@@ -73,7 +40,7 @@ def calculate_speed(prev_point: Dict,
     # 计算距离
     lat1, lon1 = prev_point['lat'], prev_point['lon']
     lat2, lon2 = curr_point['lat'], curr_point['lon']
-    distance = haversine_distance((lat1, lon1), (lat2, lon2))
+    distance = haversine_distance(lat1, lon1, lat2, lon2)
     
     # 计算时间差
     time_delta = curr_point['timestamp'] - prev_point['timestamp']
@@ -283,7 +250,7 @@ def filter_small_clusters(points: List[Dict],
         
         max_dist = 0.0
         for p in cluster_points:
-            dist = haversine_distance((p['lat'], p['lon']), centroid)
+            dist = haversine_distance(p['lat'], p['lon'], centroid[0], centroid[1])
             if dist > max_dist:
                 max_dist = dist
         

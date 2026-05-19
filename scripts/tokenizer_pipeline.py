@@ -236,7 +236,7 @@ def main():
     print("Tokenization 完成!")
     print("=" * 60)
     print(f"\n下一步: 模型训练")
-    print(f"  python scripts/trainer.py")
+    print(f"  python scripts/run_training.py")
 
 
 if __name__ == '__main__':

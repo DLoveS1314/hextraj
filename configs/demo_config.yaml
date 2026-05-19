@@ -1,0 +1,83 @@
+# =============================================================================
+# MixTRAJ demo config
+# =============================================================================
+# Data preparation and training are decoupled:
+#   1. Generate or prepare data/synthetic/train.json, val.json, test.json first.
+#   2. Run training after the split files exist.
+#
+# Examples:
+#   python scripts/generate_synthetic_splits.py --config configs/demo_config.yaml
+#   python scripts/run_training.py --config configs/demo_config.yaml
+# =============================================================================
+
+seed: 7
+
+
+
+data:
+  dataset_dir: data/synthetic_paper
+  train_path: data/synthetic_paper/train.json
+  val_path: data/synthetic_paper/val.json
+  test_path: data/synthetic_paper/test.json
+
+
+  # Used only by scripts/generate_synthetic_splits.py. Training does not generate data.
+  n_trajectories: 1000
+  points_per_trajectory: 300
+  area_bounds: [48.0, -6.0, 52.0, 2.0]
+  time_interval: 60
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+
+  context_length: 960
+  prediction_length: 1440
+  cell_token_length: 16
+  max_seq_len: 2560
+tokenizer:
+  resolution: 10
+  vocab_size: 270
+
+model:
+  name: mixtraj
+  hidden_size: 512
+  n_layers: 4
+  n_heads: 8
+  n_kv_heads: 4
+  n_experts: 8
+  experts_per_token: 2
+  sliding_window: 256
+  max_seq_len: 2560
+
+training:
+  learning_rate: 0.0005
+  optimizer: adamw
+  weight_decay: 0.01
+  num_steps: 1000
+  batch_size: 2
+  gradient_clip: 1.0
+  gradient_accumulation_steps: 8
+  log_steps: 10
+  val_steps: 100
+  save_steps: 10
+  keep_last_checkpoints: 3
+  num_workers: 0
+
+
+
+
+generation:
+  num_cells: 16
+  temperature: 1.0
+  top_k: 50
+  top_p: 0.9
+
+output:
+  dir: outputs
+  experiment_name: ""
+  save_model: true
+  save_metrics: true
+  save_predictions: true
+  save_checkpoints: true
+  save_log: true 
+  save_visualizations: false
