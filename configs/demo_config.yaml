@@ -15,10 +15,10 @@ seed: 7
 
 
 data:
-  dataset_dir: data/synthetic_paper
-  train_path: data/synthetic_paper/train.json
-  val_path: data/synthetic_paper/val.json
-  test_path: data/synthetic_paper/test.json
+  dataset_dir: data
+  train_path: data/demo_train.json
+  val_path: data/demo_val.json
+  test_path: data/demo_test.json
 
 
   # Used only by scripts/generate_synthetic_splits.py. Training does not generate data.
@@ -62,6 +62,11 @@ training:
   save_steps: 10
   keep_last_checkpoints: 3
   num_workers: 0
+  silent_print: true
+  use_amp: true
+  amp_dtype: "float16"
+  use_compile: false
+  compile_mode: "default"
 
 
 

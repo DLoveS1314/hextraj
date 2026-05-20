@@ -151,11 +151,19 @@ def main():
     print(f"    model.name: {model_cfg.get('name', 'mixtraj')}")
     print(f"    参数量: {total_params:,}")
 
+    use_compile = bool(train_cfg.get("use_compile", False)) and device.type == "cuda"
+    if use_compile:
+        compile_mode = train_cfg.get("compile_mode", "default")
+        print(f"    torch.compile 开始编译 (mode={compile_mode})，首次运行需等待...")
+        model = torch.compile(model, mode=compile_mode)
+        print(f"    torch.compile 编译完成")
+
     printer = Printer(
         log_dir=paths.log_dir,
         experiment_name=paths.experiment_name,
         log_steps=int(train_cfg.get("log_steps", 10)),
         total_steps=int(train_cfg["num_steps"]),
+        silent=bool(train_cfg.get("silent_print", True)),
     )
     printer.log_config(cfg)
 

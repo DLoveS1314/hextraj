@@ -50,10 +50,12 @@ class Printer:
         experiment_name: str = "",
         log_steps: int = 10,
         total_steps: int = 0,
+        silent: bool = True,
     ):
         self.log_dir = log_dir
         self.log_steps = log_steps
         self.total_steps = total_steps
+        self.silent = silent
         self.experiment_name = experiment_name or datetime.now().strftime("%Y%m%d_%H%M%S")
 
         os.makedirs(log_dir, exist_ok=True)
@@ -127,6 +129,10 @@ class Printer:
         with open(self.log_file, "a", encoding="utf-8") as f:
             f.write(line + "\n")
 
+    def _echo(self, line: str) -> None:
+        if not self.silent:
+            print(line)
+
     def _print_step(self, m: StepMetrics) -> None:
         progress = ""
         if self.total_steps > 0:
@@ -143,7 +149,7 @@ class Printer:
             f"Grad: {m.grad_norm:.4f} | "
             f"tok/s: {m.tokens_per_second:.0f}"
         )
-        print(f"    {line}")
+        self._echo(f"    {line}")
         self._write_line(line)
 
     def _print_validation(self, m: ValidationMetrics) -> None:
@@ -152,7 +158,7 @@ class Printer:
             f"Loss: {m.loss:.4f} | "
             f"PPL: {m.perplexity:.2f}"
         )
-        print(f"    {line}")
+        self._echo(f"    {line}")
         self._write_line(f"[VAL] {line}")
 
     def _print_summary(self, duration: float) -> None:
@@ -176,7 +182,7 @@ class Printer:
         lines.append("=" * 60)
 
         for line in lines:
-            print(line)
+            self._echo(line)
             self._write_line(line)
 
     @staticmethod

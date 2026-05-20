@@ -378,10 +378,19 @@ class TrainingService:
         dataset_dir = str(cfg.get("data", {}).get("dataset_dir", "data/synthetic"))
         out_dir = str(self.project_root / dataset_dir)
 
+        # 优先从 latest_run.txt 获取实际输出子目录
+        latest_run_file = self.project_root / dataset_dir / "latest_run.txt"
+        if latest_run_file.exists():
+            with open(latest_run_file, "r") as f:
+                actual_out = f.read().strip()
+            if os.path.isdir(actual_out):
+                out_dir = actual_out
+
         # Try to count split files as a sanity check
         train_count = val_count = test_count = 0
+        current_out = Path(out_dir)
         for name in ("train", "val", "test"):
-            path = self.project_root / dataset_dir / f"{name}.json"
+            path = current_out / f"{name}.json"
             if path.exists():
                 try:
                     with open(path, "r", encoding="utf-8") as f:

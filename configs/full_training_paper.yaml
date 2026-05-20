@@ -13,10 +13,10 @@
 seed: 42
 
 data:
-  dataset_dir: data/synthetic_paper
-  train_path: data/synthetic_paper/train.json
-  val_path: data/synthetic_paper/val.json
-  test_path: data/synthetic_paper/test.json
+  dataset_dir: data
+  train_path: data/T1000_P300_2026-05-20_092544/train.json
+  val_path: data/T1000_P300_2026-05-20_092544/val.json
+  test_path: data/T1000_P300_2026-05-20_092544/test.json
 
   # Used only by scripts/generate_synthetic_splits.py. Training does not generate data.
   n_trajectories: 1000
@@ -49,21 +49,31 @@ model:
   max_seq_len: 2560
 
 training:
-  learning_rate: 0.0005
+  learning_rate: 0.001
   optimizer: adamw
   weight_decay: 0.01
   num_steps: 1000
   batch_size: 1
   gradient_clip: 1.0
-  gradient_accumulation_steps: 8
+  gradient_accumulation_steps: 32
   log_steps: 10
-  val_steps: 100
-  save_steps: 10
+  val_steps: 50
+  max_val_batches: 300
+  val_batch_size: 4
+  save_steps: 50
   keep_last_checkpoints: 3
-  num_workers: 0
+  num_workers: 4
+  silent_print: true
+  use_amp: true
+  amp_dtype: "bfloat16"
+  use_compile: true
+  compile_mode: "default"
+#  "default"	平衡编译与性能，首次调用编译后缓存	通用，少量额外显存
+# "reduce-overhead"	额外使用 CUDA graphs 消除 kernel launch 开销	小 batch / 重复计算图（训练循环）
+# "max-autotune"	自动搜索最优 kernel（triton/CUTLASS）	追求极限性能，编译时间最长
 
 generation:
-  num_cells: 4
+  num_cells: 16
   temperature: 1.0
   top_k: 50
   top_p: 0.9

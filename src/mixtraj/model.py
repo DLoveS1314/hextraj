@@ -132,36 +132,25 @@ class Attention(nn.Module):
         
     def forward(self, x: torch.Tensor, 
                 attention_mask: Optional[torch.Tensor] = None) -> torch.Tensor:
-        """
-        参数:
-            x: (batch_size, seq_len, hidden_size)
-            attention_mask: 注意力掩码
-            
-        返回:
-            (batch_size, seq_len, hidden_size)
-        """
         batch_size, seq_len, _ = x.shape
         
-        # 计算 Q, K, V
-        q = self.q_proj(x).view(batch_size, seq_len, self.num_heads, self.head_dim).transpose(1, 2)
-        k = self.k_proj(x).view(batch_size, seq_len, self.num_kv_heads, self.head_dim).transpose(1, 2)
-        v = self.v_proj(x).view(batch_size, seq_len, self.num_kv_heads, self.head_dim).transpose(1, 2)
-        
-        # Grouped Query Attention: 将 k 和 v 扩展
+        q = self.q_proj(x).view(batch_size, seq_len, self.num_heads, self.head_dim).transpose(1, 2).contiguous()
+        k = self.k_proj(x).view(batch_size, seq_len, self.num_kv_heads, self.head_dim).transpose(1, 2).contiguous()
+        v = self.v_proj(x).view(batch_size, seq_len, self.num_kv_heads, self.head_dim).transpose(1, 2).contiguous()
+
         if self.num_kv_heads < self.num_heads:
-            k = k.repeat_interleave(self.num_kv_groups, dim=1)
-            v = v.repeat_interleave(self.num_kv_groups, dim=1)
-        
-        # 注意力计算
-        scores = torch.matmul(q, k.transpose(-2, -1)) / (self.head_dim ** 0.5)
-        
+            k = k.repeat_interleave(self.num_kv_groups, dim=1).contiguous()
+            v = v.repeat_interleave(self.num_kv_groups, dim=1).contiguous()
+
         if attention_mask is not None:
-            scores = scores + attention_mask
-        
-        attn_weights = F.softmax(scores, dim=-1)
-        attn_output = torch.matmul(attn_weights, v)
-        
-        # 合并多头输出
+            attn_mask = attention_mask.unsqueeze(0).unsqueeze(0)
+        else:
+            attn_mask = None
+
+        attn_output = F.scaled_dot_product_attention(
+            q, k, v, attn_mask=attn_mask,
+        )
+
         attn_output = attn_output.transpose(1, 2).contiguous().view(
             batch_size, seq_len, -1
         )

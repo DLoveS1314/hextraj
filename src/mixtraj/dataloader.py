@@ -25,6 +25,7 @@ def build_dataloaders_from_splits(
 ) -> Tuple[DataLoader, DataLoader, DataLoader, Tuple[int, int, int]]:
     """Create dataloaders from already split datasets."""
     batch_size = int(train_cfg.get("batch_size", 1))
+    val_batch_size = int(train_cfg.get("val_batch_size", batch_size))
     num_workers = int(train_cfg.get("num_workers", 0))
 
     train_loader = DataLoader(
@@ -36,7 +37,7 @@ def build_dataloaders_from_splits(
     )
     val_loader = DataLoader(
         val_dataset,
-        batch_size=batch_size,
+        batch_size=val_batch_size,
         shuffle=False,
         collate_fn=collate_token_batch,
         num_workers=num_workers,

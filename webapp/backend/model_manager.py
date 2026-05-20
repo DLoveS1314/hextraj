@@ -104,7 +104,12 @@ class ModelManager:
             
         try:
             checkpoint = torch.load(model_path, map_location=self.device, weights_only=True)
-            model.load_state_dict(checkpoint["model_state_dict"])
+            state_dict = checkpoint["model_state_dict"]
+            for prefix in ("_orig_mod.",):
+                if any(k.startswith(prefix) for k in state_dict):
+                    state_dict = {k[len(prefix):]: v for k, v in state_dict.items()}
+                    break
+            model.load_state_dict(state_dict)
         except Exception as e:
             print(f"Error loading checkpoint: {e}")
             return None, None
